@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Clone</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #fff;
+      color: #333;
+    }
+
+    header {
+      background: #e23744;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 36px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 45px 20px;
+      background: #fff4f3;
+    }
+
+    .hero h2 {
+      font-size: 30px;
+      margin-bottom: 15px;
+    }
+
+    .hero input {
+      width: min(90%, 450px);
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px 20px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 30px;
+    }
+
+    .categories button {
+      padding: 12px 18px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+
+    .categories button:hover {
+      background: #e23744;
+      color: white;
+    }
+
+    .restaurants {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit, minmax(230px, 1fr)
+      );
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid #eee;
+      border-radius: 12px;
+      overflow: hidden;
+      padding-bottom: 15px;
+      box-shadow: 0 4px 15px #0000000a;
+    }
+
+    .food-image {
+      background: #fff0e8;
+      font-size: 65px;
+      height: 145px;
+      display: grid;
+      place-items: center;
+    }
+
+    .card h3, .card p {
+      margin: 12px;
+    }
+
+    .card button {
+      background: #e23744;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 0 12px;
+      cursor: pointer;
+    }
+
+    .cart {
+      margin-top: 35px;
+      padding: 20px;
+      background: #fff4f3;
+      border-radius: 12px;
+    }
+
+    .cart p {
+      margin: 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #f7f7f7;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>zomato.</h1>
+    <p>Discover the best food near you</p>
+  </header>
+
+  <section class="hero">
+    <h2>Order food you love!</h2>
+    <p>Find restaurants and your favourite dishes.</p>
+    <br>
+    <input
+      id="search"
+      type="text"
+      placeholder="Search restaurants or food..."
+    >
+  </section>
+
+  <main>
+    <h2>Food Categories</h2>
+
+    <div class="categories">
+      <button onclick="filterFood('All')">All</button>
+      <button onclick="filterFood('Pizza')">🍕 Pizza</button>
+      <button onclick="filterFood('Burger')">🍔 Burger</button>
+      <button onclick="filterFood('Indian')">🍛 Indian</button>
+      <button onclick="filterFood('Dessert')">🍰 Dessert</button>
+    </div>
+
+    <h2 style="margin-bottom:20px">Popular Restaurants</h2>
+    <div class="restaurants" id="restaurants"></div>
+
+    <section class="cart">
+      <h2>🛒 Your Cart</h2>
+      <div id="cartItems">Your cart is empty.</div>
+      <p><strong>Total: ₹<span id="total">0</span></strong></p>
+      <button onclick="checkout()">Place Order</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>Food ordering demo website</p>
+  </footer>
+
+  <script>
+    const foods = [
+      {
+        name: "Pizza Palace",
+        dish: "Margherita Pizza",
+        price: 199,
+        category: "Pizza",
+        emoji: "🍕"
+      },
+      {
+        name: "Burger House",
+        dish: "Cheese Burger",
+        price: 149,
+        category: "Burger",
+        emoji: "🍔"
+      },
+      {
+        name: "Indian Kitchen",
+        dish: "Paneer Butter Masala",
+        price: 249,
+        category: "Indian",
+        emoji: "🍛"
+      },
+      {
+        name: "Sweet Treats",
+        dish: "Chocolate Cake",
+        price: 99,
+        category: "Dessert",
+        emoji: "🍰"
+      }
+    ];
+
+    let cart = [];
+    let currentCategory = "All";
+
+    function renderFoods() {
+      const search = document
+        .getElementById("search")
+        .value.toLowerCase();
+
+      const filtered = foods.filter(food => {
+        const matchesSearch =
+          food.name.toLowerCase().includes(search) ||
+          food.dish.toLowerCase().includes(search);
+
+        const matchesCategory =
+          currentCategory === "All" ||
+          food.category === currentCategory;
+
+        return matchesSearch && matchesCategory;
+      });
+
+      document.getElementById("restaurants").innerHTML =
+        filtered.map((food, index) => `
+          <div class="card">
+            <div class="food-image">${food.emoji}</div>
+            <h3>${food.name}</h3>
+            <p>${food.dish}</p>
+            <p><strong>₹${food.price}</strong></p>
+            <button onclick="addToCart('${food.name}')">
+              Add to Cart
+            </button>
+          </div>
+        `).join("") || "<p>No restaurants found.</p>";
+    }
+
+    function filterFood(category) {
+      currentCategory = category;
+      renderFoods();
+    }
+
+    function addToCart(name) {
+      const food = foods.find(item => item.name === name);
+      cart.push(food);
+      renderCart();
+    }
+
+    function renderCart() {
+      const items = document.getElementById("cartItems");
+
+      if (cart.length === 0) {
+        items.textContent = "Your cart is empty.";
+      } else {
+        items.innerHTML = cart.map(item =>
+          `<p>${item.emoji} ${item.dish} — ₹${item.price}</p>`
+        ).join("");
+      }
+
+      const total = cart.reduce(
+        (sum, item) => sum + item.price, 0
+      );
+
+      document.getElementById("total").textContent = total;
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Please add food to your cart first!");
+        return;
+      }
+
+      alert("Order demo successful! Total: ₹" +
+        cart.reduce((sum, item) => sum + item.price, 0));
+    }
+
+    document.getElementById("search")
+      .addEventListener("input", renderFoods);
+
+    renderFoods();
+  </script>
+
+</body>
+</html>
